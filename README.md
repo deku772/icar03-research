@@ -22,6 +22,8 @@
 | [03 — ICCOA demo 理念移植到 MiAuto（2026-11-18）](research/03-iccoa-to-miauto-2026-11-18.md) | 社区 CarLink APK 分析与投屏适配 |
 | [04 — ICCOA 投屏卡顿厂商反馈](research/04-iccoa-lag-vendor-feedback.md) | 投屏卡顿问题与厂商沟通记录 |
 | [05 — Root 实操侦察：dmesg 绕过 KASLR（2026-11-29）](research/05-root-exploit-recon-2026-11-29.md) | 实机地址泄露原语、内核配置、CVE 候选、备份状态、下一步依赖 |
+| [06 — 歌词获取、质量准入与车机呈现实践（2026-11-29）](research/06-lyrics-resolution-and-rendering-2026-11-29.md) | MediaSession、逐字优先、候选 proof、渐进升级、地图/壁纸呈现和帧调度 |
+| [07 — Android 9/11 全屏与窗口边界兼容验证（2026-11-29）](research/07-fullscreen-window-boundary-compatibility-2026-11-29.md) | 窗口请求、任务边界、Insets、View、Surface、native 视口和稳定采样 |
 
 ## 核心结论速览
 
