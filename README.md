@@ -28,6 +28,7 @@
 | [07 — Android 9/11 全屏与窗口边界兼容验证（2026-11-29）](research/07-fullscreen-window-boundary-compatibility-2026-11-29.md) | 窗口请求、任务边界、Insets、View、Surface、native 视口和稳定采样 |
 | [08 — Root 已获取：厂商 telnetd 后门（2026-11-29）](research/08-root-obtained-vendor-telnetd-2026-11-29.md) | `/vendor/bin/mount_nfs.sh` 无条件起免认证 root telnetd、su 桥接客户端、分区图谱、恢复能力实测 |
 | [09 — /vendor 块级只读实测与开机自启加固（2026-11-29）](research/09-vendor-block-readonly-and-boot-harden-2026-11-29.md) | `vdc ro=1` 导致改 vendor 不可行（写入 EIO、介质未损）、持久化方案选型、`BOOT_COMPLETED` 加固 App 与实机验收 |
+| [10 — root / 语音开关并入热点控制 App v1.4（2026-11-29）](research/10-root-voice-toggle-in-app-2026-11-29.md) | App 侧 Socket 走 telnetd 跑 root 命令、root 两档 iptables（uid 豁免 + v4/v6 外部封堵）、语音 disable 的真实生效时机、开机重放与自救通道 |
 
 ## 核心结论速览
 
