@@ -5,6 +5,11 @@
 > 研究范围：投屏绿条修复、车机 Root 可行性、语音唤醒机制、自研轻量语音替代方案
 > 所有结论均基于实机 ADB 探测、内核配置解析、APK 反编译与公开威胁情报
 
+> **状态更新（2026-11-29 晚）**：本文 §4 的 Root 可行性分析（CVE 路线）未采用。
+> 实际 root 已通过厂商 `/vendor/bin/mount_nfs.sh` 中的免认证 root telnetd 获得，
+> 见 [08 — Root 已获取](08-root-obtained-vendor-telnetd-2026-11-29.md)。
+> 语音包停用也已实测完成（`pm disable-user`，释放 ~392MB），见 08 §10。
+
 ---
 
 ## 0. 设备基线（实机实测）
@@ -28,7 +33,7 @@
 | 分区 | virtio_blk（vda…vdk）；`/dev/root`=system 5.8G（96% 占用）、`dm-0`=/vendor ext4 ro、`vdd`=/mnt/vendor/persist 27M |
 | 裸块节点 | guest 内无 `by-name`、无 boot/system 裸节点 |
 
-**存储位置**：`D:/Icar03/.temp/root-backup/2026-11-29/`（625M 备份，见 §4.1）
+**存储位置**：`root-backup/2026-11-29/`（625M 备份，见 §4.1）
 
 ---
 
@@ -40,7 +45,7 @@ MiAuto 投屏页切回原车桌面、或切到其他 APP 再回来，屏幕顶�
 
 ### 1.2 根因（逐像素实证）
 
-截图 `D:/Icar03/.temp/now-1129.png` 用标准库 zlib+struct 解码 PNG RGBA：
+截图 `now-1129.png` 用标准库 zlib+struct 解码 PNG RGBA：
 
 | y 坐标 | RGB |
 |---|---|
@@ -63,8 +68,8 @@ MiAuto 投屏页切回原车桌面、或切到其他 APP 再回来，屏幕顶�
 | `CHANGELOG.md` / `README.md` / `README.zh-CN.md` | 同步 0.2.9.5 |
 
 - Git commit `2d7bf17` 已推到 `deku`（gitee.com/deku772/MiAuto.git）。`origin`（guo-zhc）返回 403 Access denied，未改动 origin 配置。
-- APK：`D:/Icar03/.temp/MiAuto/source/app/build/outputs/apk/github/release/com.miauto.app_0.2.9.5.apk`（9,895,642 字节，编译 10m5s），`adb install -r` → Success。
-- 构建日志：`D:/Icar03/.temp/miauto-build-0.2.9.5.log`
+- APK：`MiAuto/source/app/build/outputs/apk/github/release/com.miauto.app_0.2.9.5.apk`（9,895,642 字节，编译 10m5s），`adb install -r` → Success。
+- 构建日志：`miauto-build-0.2.9.5.log`
 
 ---
 
@@ -104,7 +109,7 @@ MiAuto 投屏页切回原车桌面、或切到其他 APP 再回来，屏幕顶�
 - 设置 key 不在 Android Settings 中（`settings get` 全 null）：`speech_setting_key_voice_wake_up`、`speech_setting_key_oneshot`、`speech_setting_key_zeroshot`、`speech_setting_free_wake_up`、`aisdk_freewakeup_switch`
 - 模型目录 239M：`/sdcard/tencent/wecarspeech/data_duplex/`，`EnvironmentUtils.getDingDangFullPath()` 基于 `Environment.getExternalStorageDirectory()`
 - 版本文件：`data.version` = `resource-qirui_iCar_S56_zhongwen_gaopei-r-3.0.1.241122.1271-SNAPSHOT`；`check_version.json` 声明 library `android-beta-2.2.0.210416.1` / nlp `4.0.0.20210315120403`；`md5.log` 含全文件 MD5。
-- 反编译产物：`D:/Icar03/.temp/voice-research/agent_smali`、`ding_smali`，配置样本 `cfg/assets/*.cfg`
+- 反编译产物：`voice-research/agent_smali`、`ding_smali`，配置样本 `cfg/assets/*.cfg`
 
 ### 2.4 按键唤醒链路（自研集成关键）
 
@@ -175,7 +180,7 @@ MiAuto 投屏页切回原车桌面、或切到其他 APP 再回来，屏幕顶�
 
 ### 4.1 强制备份（用户硬性要求，已完成）
 
-`D:/Icar03/.temp/root-backup/2026-11-29/`，625M：
+`root-backup/2026-11-29/`，625M：
 
 | 内容 | 说明 |
 |---|---|
@@ -257,17 +262,19 @@ CONFIG_ANDROID_BINDER_DEVICES="binder,hwbinder,vndbinder"
 
 ## 5. 证据与产物索引
 
+> 下列为本地工作目录的相对路径，仅作来源说明；镜像、APK、反编译产物均不入库。
+
 | 类型 | 路径 |
 |---|---|
-| 车机截图 | `D:/Icar03/.temp/now-1129.png` |
-| 内核配置 | `D:/Icar03/.temp/root-backup/2026-11-29/system_info/config.txt` |
-| 完整备份 | `D:/Icar03/.temp/root-backup/2026-11-29/`（625M） |
-| 语音反编译 | `D:/Icar03/.temp/voice-research/agent_smali`、`ding_smali`、`cfg/assets/*.cfg` |
-| 语音 APK | `D:/Icar03/.temp/voice-research/MB_MBSpeechAgent.apk`、`MB_DingDang.apk` |
-| 修复 APK | `D:/Icar03/.temp/MiAuto/source/app/build/outputs/apk/github/release/com.miauto.app_0.2.9.5.apk` |
-| 构建日志 | `D:/Icar03/.temp/miauto-build-0.2.9.5.log` |
-| MiAuto 仓库 | `D:/Icar03/.temp/MiAuto/source`（commit `2d7bf17` → deku） |
-| 工作记忆 | `D:/Icar03/.workbuddy/memory/2026-11-29.md` |
+| 车机截图 | `now-1129.png` |
+| 内核配置 | `root-backup/2026-11-29/system_info/config.txt` |
+| 完整备份 | `root-backup/2026-11-29/`（625M） |
+| 语音反编译 | `voice-research/agent_smali`、`ding_smali`、`cfg/assets/*.cfg` |
+| 语音 APK | `voice-research/MB_MBSpeechAgent.apk`、`MB_DingDang.apk` |
+| 修复 APK | `MiAuto/source/app/build/outputs/apk/github/release/com.miauto.app_0.2.9.5.apk` |
+| 构建日志 | `miauto-build-0.2.9.5.log` |
+| MiAuto 仓库 | `MiAuto/source`（commit `2d7bf17` → deku） |
+| 工作记忆 | 本地留存，不入库 |
 
 ---
 

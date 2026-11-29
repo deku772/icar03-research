@@ -126,7 +126,7 @@ androidboot.bootdevice=/dev/disk/system_b skip_initramfs=1
 
 唯一的外部写回通路是 **QNX 宿主侧**（hypervisor 的 `vda` 后端对应宿主文件系统上的一个镜像文件）或 9008/EDL。这两条都必须在动手前先验证可用。
 
-镜像已双份落地并校验一致：设备 `/data/root-backup-20261129/vda.img`、本机 `D:/Icar03/.temp/root-backup/2026-11-29b/vda.img`（6,442,450,944 B，`sha256sum` 两边一致）。用途仅限离线分析、与 OTA 版本 diff。
+镜像已双份落地并校验一致：设备 `/data/root-backup-20261129/vda.img`、本机 `root-backup/2026-11-29b/vda.img`（6,442,450,944 B，`sha256sum` 两边一致）。用途仅限离线分析、与 OTA 版本 diff。
 
 风险分级：
 
