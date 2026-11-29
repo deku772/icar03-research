@@ -1,0 +1,30 @@
+#! /vendor/bin/sh
+echo "start to mkdir /mnt/nfs" > /dev/kmsg
+busybox mount -t nfs 192.168.1.1:/data /mnt/nfs -o nosuid,nolock 2>&1 | tee /dev/kmsg
+
+busybox telnetd -b 127.0.0.1 -l /system/bin/sh
+
+sleep 2 
+movied="/mnt/sdcard/Movies"
+
+if [ -d $movied ]; then 
+    echo "movied exist " >> /dev/kmsg
+else
+    echo "movied no exist sleep 2" >> /dev/kmsg
+    sleep 2 
+    movied="/mnt/sdcard/Movies"
+fi
+if [ -d $movied ]; then 
+    mkdir -p /mnt/nfs/photo/avm
+    mkdir -p /data/avm/photo
+    mount --bind /mnt/nfs/photo/avm /data/avm/photo
+    chmod 777 /mnt/nfs/photo
+    chmod 777 /mnt/nfs/photo/avm
+    chmod 777 /data/avm
+    chmod 777 /data/avm/photo
+    echo "movied exist,bind /mnt/nfs/photo/avm /data/avm/photo " >> /dev/kmsg
+else
+    echo "movied no exist " >> /dev/kmsg
+fi
+logSwitch=`getprop persist.logd.logpersistd.enable`
+setprop persist.logd.logpersistd.enable $logSwitch

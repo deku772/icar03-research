@@ -27,6 +27,7 @@
 | [06 — 歌词获取、质量准入与车机呈现实践（2026-11-29）](research/06-lyrics-resolution-and-rendering-2026-11-29.md) | MediaSession、逐字优先、候选 proof、渐进升级、地图/壁纸呈现和帧调度 |
 | [07 — Android 9/11 全屏与窗口边界兼容验证（2026-11-29）](research/07-fullscreen-window-boundary-compatibility-2026-11-29.md) | 窗口请求、任务边界、Insets、View、Surface、native 视口和稳定采样 |
 | [08 — Root 已获取：厂商 telnetd 后门（2026-11-29）](research/08-root-obtained-vendor-telnetd-2026-11-29.md) | `/vendor/bin/mount_nfs.sh` 无条件起免认证 root telnetd、su 桥接客户端、分区图谱、恢复能力实测 |
+| [09 — /vendor 块级只读实测与开机自启加固（2026-11-29）](research/09-vendor-block-readonly-and-boot-harden-2026-11-29.md) | `vdc ro=1` 导致改 vendor 不可行（写入 EIO、介质未损）、持久化方案选型、`BOOT_COMPLETED` 加固 App 与实机验收 |
 
 ## 核心结论速览
 
@@ -41,6 +42,8 @@
 - 实机：`uid=0(root)` / `u:r:qti_init_shell:s0` / `CapEff=0x3fffffffff`（完整）
 - 交付：`/oemdata/xbin/su`（telnetd 桥接客户端），不依赖 adb forward，重启不丢；工具见 [`root/`](root/)
 - **未改动 `/system`、`/vendor`、boot**；setuid 路线不可用（Android 清零 caps → `setuid(0)` EPERM）
+- **`/system`、`/vendor` 在块层只读**（`vda/vdc ro=1`），`remount,rw` 看似成功但写入一律 `EIO`，物理上改不了 → 详见 [09](research/09-vendor-block-readonly-and-boot-harden-2026-11-29.md)
+- **开机自动封锁 23 端口**：`BOOT_COMPLETED` 加固 App，重启后 `uptime=45s` 自动加 iptables 规则，外部 `TimeoutError`；源码见 [`root/app/`](root/app/)
 - 恢复能力：`skip_initramfs=1` + `root=/dev/vda`，guest 内无 recovery/fastboot/initramfs → **整卷备份存在但无写回通路**，成砖只能走 QNX 宿主或 EDL
 - 以下是本条突破之前的 CVE 路线，仅作否证背景保留：
   - 排除：CVE-2019-2215、CVE-2020-0041、CVE-2021-22555（`CONFIG_USER_NS` 未编译）

@@ -17,7 +17,7 @@
 | 平台 | `msmnile`（SM8150 系） |
 | 构建日期 | 2026-04-08 |
 | 构建类型 | `user` + `test-keys` |
-| SELinux | `enforcing`，root 后域为 `qti_init_shell` |
+| SELinux | `Permissive`（`getenforce` 实测），root 后域为 `qti_init_shell` |
 | 内核 | 4.x，virtio 块设备，A/B 双槽 |
 
 `test-keys` 容易误判为「平台签名泄露」。实测平台证书是厂商自有 key（`CN=Chitin / O=MengBo`），AOSP testkey 签不动，`otacerts.zip` 里的 `testkey.x509.pem` 也是同一把厂商 key。签名路径不通。
@@ -134,31 +134,66 @@ androidboot.bootdevice=/dev/disk/system_b skip_initramfs=1
 |---|---|---|
 | 只读枚举、`dd` 读镜像 | 无 | 本记录全部操作 |
 | `/oemdata` 写文件 | 无 | 独立分区，不进 init 关键路径 |
-| remount `/system` 或 `/vendor` 为 rw | **高** | PATH 里加 `su` 的唯一方式，也是唯一的砖机入口 |
+| remount `/system` 或 `/vendor` 为 rw | **不存在** | 块设备 `ro=1`，`remount,rw` 看似成功但写入一律 `EIO`，物理上改不了 |
 | `dd` 回写 `vda` / `vdc` | **极高** | 写错即不可恢复（无写回通路） |
 
+`ro` 标志实测：`vda=1`、`vdc=1`、`vdb=0`、`vdi=0`。详见
+[`research/09`](../research/09-vendor-block-readonly-and-boot-harden-2026-11-29.md)。
+
 当前交付保持在「零改 ro 分区」：`su` 在 `/oemdata/xbin/`，代价是要写全路径。
+
+## 开机自动加固（持久）
+
+既然后门那行改不了，就换个方向：用 `BOOT_COMPLETED` 应用在每次开机时把 iptables 规则重新加上。
+可写分区里没有任何 `init` `exec` 钩子，这是唯一可行的持久化通道。
+
+```bash
+# 构建产物不入库（.gitignore 排除 *.apk），按 research/09 §4.3 自行构建；
+# 也可以直接用现成产物：
+adb install -r icar03-harden.apk
+adb shell am start -n com.icar03.harden/.MainActivity
+```
+
+之后每次开机自动执行：
+
+```sh
+/system/bin/iptables -I INPUT -p tcp --dport 23 ! -i lo -j DROP
+```
+
+实机验收：重启后 `uptime=45.54s` 自动写入，外部连接 `TimeoutError`，本机
+`/oemdata/xbin/su` 不受影响。源码在 `root/app/src/`，设计与坑位见 `research/09`。
+
+> 注意它只关**网络侧**暴露。本机任意 App 仍可通过 `127.0.0.1:23` 拿 root ——
+> telnetd 没有认证，这是厂商设计，`/vendor` 只读所以改不掉。
 
 ## 安全提示
 
 出厂状态下，同一 WiFi 内任何人对车机 23 端口可直接 root。这不是本仓库引入的。
 
-缓解（不持久，重启失效）：
+已由 `root/app/` 的开机自启应用持久化缓解（见上一节）。手动临时加固：
 
 ```bash
 adb shell /oemdata/xbin/su -c "sh /oemdata/xbin/harden.sh"
 # iptables -I INPUT -p tcp --dport 23 ! -i lo -j DROP
 ```
 
-要持久化只能改 `/vendor/bin/mount_nfs.sh` 或加 init service —— 两者都要动 vendor 分区，见上表风险。
+> 更干净的方案（当前不可用）：把 `mount_nfs.sh` 第 5 行改成
+> `busybox telnetd -b 127.0.0.1 -l /system/bin/sh`。busybox 1.31.0 支持 `-b`，
+> 实测只绑回环、外部 `ConnectionRefused`、回环仍 `uid=0`。但 `/vendor` 只读，
+> 补丁只能留在 `root/app/mount_nfs.sh.patched` 备用。
 
 ## 目录
 
 ```
 root/
-├── src/su.c          telnetd 桥接 su 客户端
-├── tools/rsh.py      root shell 客户端（Python，走 adb forward）
-└── tools/harden.sh   关闭 23 端口的外部访问
+├── src/su.c                      telnetd 桥接 su 客户端
+├── tools/rsh.py                  root shell 客户端（Python，走 adb forward）
+├── tools/harden.sh               关闭 23 端口的外部访问（一次性）
+└── app/
+    ├── src/com/icar03/harden/    BOOT_COMPLETED 开机自动加固
+    ├── AndroidManifest.xml
+    ├── mount_nfs.sh.patched      -b 127.0.0.1 补丁（未部署，vendor 只读）
+    └── mount_nfs.sh.orig         厂商原始脚本，869 B
 ```
 
 研究文档统一在 `../research/`，本文档的完整过程记录是 `research/08`。
