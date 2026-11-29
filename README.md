@@ -1,0 +1,58 @@
+# iCAR03 车机研究
+
+> 奇瑞 iCAR 03 车机（SA8155 / Android 9 / kernel 4.14.156-perf）的逆向与扩展研究归档。
+
+## 定位
+
+本仓库**只放研究文档与结论**，与具体业务项目分离：
+
+| 仓库 | 内容 |
+|---|---|
+| [`deku772/icar03-research`](https://github.com/deku772/icar03-research)（本仓库） | 车机 Root、语音系统、投屏、逆向分析的研究文档 |
+| [`deku772/Icar03`](https://github.com/deku772/Icar03) | iCAR03 歌词 App（车机端 + 手机端） |
+| [`deku772/icar03-hotspot`](https://github.com/deku772/icar03-hotspot) | 热点控制 App 与配套逆向 |
+| `MiAuto`（Gitee） | 自研 CarPlay/ICCOA 投屏 App |
+
+## 研究索引
+
+| 文档 | 主题 |
+|---|---|
+| [01 — Root 与语音系统研究（2026-11-29）](research/01-root-and-voice-2026-11-29.md) | 投屏绿条根因与修复、Root 可行性（内核 config / CVE 评估矩阵 / 备份）、语音进程拓扑与内存、自研轻量语音方案 |
+| [02 — 第三方应用生态分析](research/02-third-party-app-ecosystem.md) | 车机第三方 App 生态 |
+| [03 — ICCOA demo 理念移植到 MiAuto（2026-11-18）](research/03-iccoa-to-miauto-2026-11-18.md) | 社区 CarLink APK 分析与投屏适配 |
+| [04 — ICCOA 投屏卡顿厂商反馈](research/04-iccoa-lag-vendor-feedback.md) | 投屏卡顿问题与厂商沟通记录 |
+
+## 核心结论速览
+
+### 设备基线
+- ADB：`10.50.249.197:5555`（`ro.adb.secure=0`）
+- 内核：`4.14.156-perf`，SPL `2021-10-05`
+- SELinux **Permissive**、Seccomp **0**、`/proc/config.gz` 可读
+- QNX Hypervisor guest，virtio_blk，无 boot/system 裸块节点
+
+### Root
+- 排除：CVE-2019-2215、CVE-2020-0041、CVE-2021-22555（`CONFIG_USER_NS is not set`）
+- 首选：**CVE-2023-21255**（binder UAF，4.14.156 命中，需移植 ARM64 exp）
+- 任何 root 动作前必须先备份 boot/system/vendor/persist 并验证恢复路径
+
+### 语音
+- `com.tencent.supercar:speechserver` PSS 413MB / Native Heap 289MB，开机常驻
+- `android:persistent="true"` + 无条件 `preloadEngineData()` → 定时 kill 无效
+- 方向盘按键走隐式广播 `VOICE_BUTTON_FROM_SPEECH_AGENT_ACTION`，第三方 App 可接收
+- 替代方案：sherpa-onnx + Zipformer int8 + Silero VAD + KWS，按键触发才加载模型，平时近 0 占用
+
+### 投屏绿条
+- 根因：`#009688`（MiAuto `brand_teal`）被 Android 9 派生为 `statusBarColor`，DISPLAY_OVERLAY 高 z 序压不住
+- 修复：投屏页独立 `ProjectionTheme` + 透明 system bar，v0.2.9.5 已交付
+
+## 参与研究
+
+欢迎 Issue 讨论 / PR 补充实测数据。提交前请确认：
+
+1. 所有结论标注实机证据（命令输出 / 截图 / 反编译路径）
+2. 涉及内核利用的内容注明内核版本与 SPL
+3. 不上传个人密钥、车辆 VIN、账号凭据等敏感信息
+
+## 许可
+
+文档采用 [CC BY-NC-SA 4.0](LICENSE)（署名-非商业-相同方式共享）。
