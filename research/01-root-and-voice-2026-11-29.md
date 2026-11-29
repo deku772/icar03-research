@@ -1,7 +1,7 @@
 # iCAR03 车机 Root 与语音系统技术研究
 
 > 归档日期：2026-11-29
-> 目标设备：奇瑞 iCAR 03 车机（10.50.249.197:5555）
+> 目标设备：奇瑞 iCAR 03 车机（[device-ip]:5555）
 > 研究范围：投屏绿条修复、车机 Root 可行性、语音唤醒机制、自研轻量语音替代方案
 > 所有结论均基于实机 ADB 探测、内核配置解析、APK 反编译与公开威胁情报
 
@@ -16,7 +16,7 @@
 
 | 项 | 值 |
 |---|---|
-| ADB | `10.50.249.197:5555`（`ro.adb.secure=0`，无 RSA 认证） |
+| ADB | `[device-ip]:5555`（`ro.adb.secure=0`，无 RSA 认证） |
 | 平台 | Qualcomm SA8155 / `msmnile_gvmq`，运行于 QNX Hypervisor guest VM |
 | ABI | `arm64-v8a, armeabi-v7a, armeabi` |
 | Android | 9（API 28） |
@@ -281,7 +281,7 @@ CONFIG_ANDROID_BINDER_DEVICES="binder,hwbinder,vndbinder"
 ## 6. 常用命令速查
 
 ```bash
-ADB="adb"; D="10.50.249.197:5555"
+ADB="adb"; D="[device-ip]:5555"
 $ADB connect $D
 
 # 内核与提权条件

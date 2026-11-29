@@ -224,7 +224,7 @@ sync
 
 ```bash
 export MSYS_NO_PATHCONV=1
-D=10.50.249.197:5555
+D=[device-ip]:5555
 
 # 连接 / 断线重连（切 WiFi 会断，不是 panic）
 adb connect $D

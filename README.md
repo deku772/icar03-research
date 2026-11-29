@@ -6,6 +6,8 @@
 
 本仓库**只放研究文档与结论**，与具体业务项目分离：
 
+> 车机 IP、adb 端口、个人路径均已脱敏为 `[device-ip]` / 相对路径。复现时请替换为自车地址。
+
 | 仓库 | 内容 |
 |---|---|
 | [`deku772/icar03-research`](https://github.com/deku772/icar03-research)（本仓库） | 车机 Root、语音系统、投屏、逆向分析的研究文档 |
@@ -29,7 +31,7 @@
 ## 核心结论速览
 
 ### 设备基线
-- ADB：`10.50.249.197:5555`（`ro.adb.secure=0`）
+- ADB：`[device-ip]:5555`（`ro.adb.secure=0`）
 - 内核：`4.14.156-perf`，SPL `2021-10-05`
 - SELinux **Permissive**、Seccomp **0**、`/proc/config.gz` 可读
 - QNX Hypervisor guest，virtio_blk，无 boot/system 裸块节点
