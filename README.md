@@ -21,6 +21,7 @@
 | [02 — 第三方应用生态分析](research/02-third-party-app-ecosystem.md) | 车机第三方 App 生态 |
 | [03 — ICCOA demo 理念移植到 MiAuto（2026-11-18）](research/03-iccoa-to-miauto-2026-11-18.md) | 社区 CarLink APK 分析与投屏适配 |
 | [04 — ICCOA 投屏卡顿厂商反馈](research/04-iccoa-lag-vendor-feedback.md) | 投屏卡顿问题与厂商沟通记录 |
+| [05 — Root 实操侦察：dmesg 绕过 KASLR（2026-11-29）](research/05-root-exploit-recon-2026-11-29.md) | 实机地址泄露原语、内核配置、CVE 候选、备份状态、下一步依赖 |
 
 ## 核心结论速览
 
@@ -31,8 +32,11 @@
 - QNX Hypervisor guest，virtio_blk，无 boot/system 裸块节点
 
 ### Root
-- 排除：CVE-2019-2215、CVE-2020-0041、CVE-2021-22555（`CONFIG_USER_NS is not set`）
+- 排除：CVE-2019-2215、CVE-2020-0041、CVE-2021-22555（`CONFIG_USER_NS` 未编译）
 - 首选：**CVE-2023-21255**（binder UAF，4.14.156 命中，需移植 ARM64 exp）
+- **地址泄露已实测打通**：`dmesg_restrict=0`，WARN 回溯同时给出符号偏移与运行时地址，KASLR 可绕过；`nl80211_send_chandef` 运行时基址 `0xffffff8008c903d4`
+- **当前阻塞**：缺同版本 `vmlinux` / `System.map`，无法换算 `commit_creds` 等目标地址
+- 备份已落地 `D:/Icar03/.temp/root-backup/2026-11-29/`（625MB），guest 内无裸块节点，完整镜像需 QNX/EDL 侧补齐
 - 任何 root 动作前必须先备份 boot/system/vendor/persist 并验证恢复路径
 
 ### 语音
