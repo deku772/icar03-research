@@ -21,9 +21,10 @@
 | [02 — 第三方应用生态分析](research/02-third-party-app-ecosystem.md) | 车机第三方 App 生态 |
 | [03 — ICCOA demo 理念移植到 MiAuto（2026-11-18）](research/03-iccoa-to-miauto-2026-11-18.md) | 社区 CarLink APK 分析与投屏适配 |
 | [04 — ICCOA 投屏卡顿厂商反馈](research/04-iccoa-lag-vendor-feedback.md) | 投屏卡顿问题与厂商沟通记录 |
-| [05 — Root 实操侦察：dmesg 绕过 KASLR（2026-11-29）](research/05-root-exploit-recon-2026-11-29.md) | 实机地址泄露原语、内核配置、CVE 候选、备份状态、下一步依赖 |
+| [05 — Root 实操侦察：dmesg 绕过 KASLR（2026-11-29）](research/05-root-exploit-recon-2026-11-29.md) | 实机地址泄露原语、内核配置、CVE 候选、备份状态；**结论已被 08 取代**（未走通） |
 | [06 — 歌词获取、质量准入与车机呈现实践（2026-11-29）](research/06-lyrics-resolution-and-rendering-2026-11-29.md) | MediaSession、逐字优先、候选 proof、渐进升级、地图/壁纸呈现和帧调度 |
 | [07 — Android 9/11 全屏与窗口边界兼容验证（2026-11-29）](research/07-fullscreen-window-boundary-compatibility-2026-11-29.md) | 窗口请求、任务边界、Insets、View、Surface、native 视口和稳定采样 |
+| [08 — Root 已获取：厂商 telnetd 后门（2026-11-29）](research/08-root-obtained-vendor-telnetd-2026-11-29.md) | `/vendor/bin/mount_nfs.sh` 无条件起免认证 root telnetd、su 桥接客户端、分区图谱、恢复能力实测 |
 
 ## 核心结论速览
 
@@ -33,17 +34,21 @@
 - SELinux **Permissive**、Seccomp **0**、`/proc/config.gz` 可读
 - QNX Hypervisor guest，virtio_blk，无 boot/system 裸块节点
 
-### Root
-- 排除：CVE-2019-2215、CVE-2020-0041、CVE-2021-22555（`CONFIG_USER_NS` 未编译）
-- 首选：**CVE-2023-21255**（binder UAF，4.14.156 命中，需移植 ARM64 exp）
-- **地址泄露已实测打通**：`dmesg_restrict=0`，WARN 回溯同时给出符号偏移与运行时地址，KASLR 可绕过；`nl80211_send_chandef` 运行时基址 `0xffffff8008c903d4`
-- **当前阻塞**：缺同版本 `vmlinux` / `System.map`，无法换算 `commit_creds` 等目标地址
-- 备份已落地 `D:/Icar03/.temp/root-backup/2026-11-29/`（625MB），guest 内无裸块节点，完整镜像需 QNX/EDL 侧补齐
-- 任何 root 动作前必须先备份 boot/system/vendor/persist 并验证恢复路径
+### Root（已获取，无需内核漏洞）
+- **结论**：`/vendor/bin/mount_nfs.sh` 里写着 `busybox telnetd -l /system/bin/sh`，init 以 root 无条件执行 → 免认证 root shell，开机自启。详见 [08](research/08-root-obtained-vendor-telnetd-2026-11-29.md)
+- 实机：`uid=0(root)` / `u:r:qti_init_shell:s0` / `CapEff=0x3fffffffff`（完整）
+- 交付：`/oemdata/xbin/su`（telnetd 桥接客户端），不依赖 adb forward，重启不丢；工具见 [`root/`](root/)
+- **未改动 `/system`、`/vendor`、boot**；setuid 路线不可用（Android 清零 caps → `setuid(0)` EPERM）
+- 恢复能力：`skip_initramfs=1` + `root=/dev/vda`，guest 内无 recovery/fastboot/initramfs → **整卷备份存在但无写回通路**，成砖只能走 QNX 宿主或 EDL
+- 以下是本条突破之前的 CVE 路线，仅作否证背景保留：
+  - 排除：CVE-2019-2215、CVE-2020-0041、CVE-2021-22555（`CONFIG_USER_NS` 未编译）
+  - 候选：**CVE-2023-21255**（binder UAF，4.14.156 命中，需移植 ARM64 exp）
+  - 地址泄露已实测打通（`dmesg_restrict=0`），受阻于缺同版本 `vmlinux` / `System.map`
 
 ### 语音
 - `com.tencent.supercar:speechserver` PSS 413MB / Native Heap 289MB，开机常驻
 - `android:persistent="true"` + 无条件 `preloadEngineData()` → 定时 kill 无效
+- **已实测停用**：`pm disable-user` 两个包后 PSS 453MB → 62MB（释放 ~392MB）；进程仍被 AMS 拉起但引擎不再加载，`enabled=3` 重启后持久
 - 方向盘按键走隐式广播 `VOICE_BUTTON_FROM_SPEECH_AGENT_ACTION`，第三方 App 可接收
 - 替代方案：sherpa-onnx + Zipformer int8 + Silero VAD + KWS，按键触发才加载模型，平时近 0 占用
 
