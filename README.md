@@ -30,6 +30,8 @@
 | [09 — /vendor 块级只读实测与开机自启加固（2026-11-29）](research/09-vendor-block-readonly-and-boot-harden-2026-11-29.md) | `vdc ro=1` 导致改 vendor 不可行（写入 EIO、介质未损）、持久化方案选型、`BOOT_COMPLETED` 加固 App 与实机验收 |
 | [10 — root / 语音开关并入热点控制 App v1.4（2026-11-29）](research/10-root-voice-toggle-in-app-2026-11-29.md) | App 侧 Socket 走 telnetd 跑 root 命令、root 两档 iptables（uid 豁免 + v4/v6 外部封堵）、语音 disable 的真实生效时机、开机重放与自救通道 |
 | [11 — 自建语音助手方案与云端链路复核（2026-11-30）](research/11-voice-rebuild-2026-11-30/README.md) | 6 篇文档：基线约束、模型矩阵、音频通路判定树、延迟预算、技术结论交接、**无 Wi-Fi 蜂窝出口与双 APN 实测** |
+| [12 — 参考项目 home-mate 的端侧语音架构（2026-11-30）](research/12-voice-reference-home-mate-2026-11-30.md) | KWS/VAD/AEC 端侧、ASR/TTS 云端的实测取舍、唤醒切片与 1.6s 环形缓冲、三维修辞建模、AGPL 边界 |
+| [13 — 借用厂商 APN 跑娱乐流量（2026-11-30）](research/13-cellular-apn-borrowing-2026-11-30.md) | Android 无 APN 可选项、CID2/3 归属判定实验、`requestNetwork`/`ip rule` 分流、限速与策略代价 |
 
 ## 核心结论速览
 
