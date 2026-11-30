@@ -29,6 +29,7 @@
 | [08 — Root 已获取：厂商 telnetd 后门（2026-11-29）](research/08-root-obtained-vendor-telnetd-2026-11-29.md) | `/vendor/bin/mount_nfs.sh` 无条件起免认证 root telnetd、su 桥接客户端、分区图谱、恢复能力实测 |
 | [09 — /vendor 块级只读实测与开机自启加固（2026-11-29）](research/09-vendor-block-readonly-and-boot-harden-2026-11-29.md) | `vdc ro=1` 导致改 vendor 不可行（写入 EIO、介质未损）、持久化方案选型、`BOOT_COMPLETED` 加固 App 与实机验收 |
 | [10 — root / 语音开关并入热点控制 App v1.4（2026-11-29）](research/10-root-voice-toggle-in-app-2026-11-29.md) | App 侧 Socket 走 telnetd 跑 root 命令、root 两档 iptables（uid 豁免 + v4/v6 外部封堵）、语音 disable 的真实生效时机、开机重放与自救通道 |
+| [11 — 自建语音助手方案与云端链路复核（2026-11-30）](research/11-voice-rebuild-2026-11-30/README.md) | 6 篇文档：基线约束、模型矩阵、音频通路判定树、延迟预算、技术结论交接、**无 Wi-Fi 蜂窝出口与双 APN 实测** |
 
 ## 核心结论速览
 
@@ -52,9 +53,14 @@
   - 地址泄露已实测打通（`dmesg_restrict=0`），受阻于缺同版本 `vmlinux` / `System.map`
 
 ### 语音
-- `com.tencent.supercar:speechserver` PSS 413MB / Native Heap 289MB，开机常驻
+- **现役语音包是 `com.tencent.wecarflow 3.2.1.174`（位于 `/data/app`），旧 `com.tencent.supercar` 已 `disable-user`。** 详见 [11](research/11-voice-rebuild-2026-11-30/README.md)
+- 旧 `com.tencent.supercar:speechserver` PSS 413MB / Native Heap 289MB，开机常驻
 - `android:persistent="true"` + 无条件 `preloadEngineData()` → 定时 kill 无效
 - **已实测停用**：`pm disable-user` 两个包后 PSS 453MB → 62MB（释放 ~392MB）；进程仍被 AMS 拉起但引擎不再加载，`enabled=3` 重启后持久
+- **架构真相**：ASR/NLU 在云端，端侧只做音频前端（`libfm1388*` DSP 通路）+ 上传；TTS 是 `larklite` 本地模型 + 在线混合，不是全云
+- **蜂窝不在 Android 里**：无 `rmnet*` / `phone` / `telephony.registry` / APN Provider；模块是 Neoway（`2949:7252`，`cdc_ether`）暴露的 `usb0`，Android 里表现为 `TRANSPORT_ETHERNET`
+- **双 APN 同时激活**：`CMIOT`（通用物联网）+ `CMIOTQRSYC.AH`（车企定制），另有 IMS；Android 只有一条 `usb0`，选路在模块内部
+- **无 Wi-Fi 时公网可用**：绑定 `usb0` 公网 ICMP / DNS / HTTPS 实测通过；但 `112.53.x` 腾讯节点出现"TCP 通、TLS 无响应"，疑似目的地址/SNI 策略差异
 - 方向盘按键走隐式广播 `VOICE_BUTTON_FROM_SPEECH_AGENT_ACTION`，第三方 App 可接收
 - 替代方案：sherpa-onnx + Zipformer int8 + Silero VAD + KWS，按键触发才加载模型，平时近 0 占用
 
