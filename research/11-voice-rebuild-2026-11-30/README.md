@@ -12,7 +12,7 @@
 | [02 — 音频通路判定树](02-audio-path.md) | 唯一真风险：第三方 App 能否拿到非静音麦克风 PCM |
 | [03 — 延迟预算与打点](03-latency-budget.md) | 端到端 ≤2.5s 的分解与埋点位置 |
 | [04 — 技术结论与交接文档](04-conclusions-and-handoff.md) | 自包含交接：原车为什么流畅、现役语音包、架构决策、遗留风险 |
-| [05 — 无 Wi-Fi 出口、双 APN 与语音云链路](05-network-and-cloud-path.md) | **本次核心**：蜂窝出口实测、双 APN、DNS/SNI 差异、云端下发为何不需要公网 IP |
+| [05 — 无 Wi-Fi 出口、多 APN 与语音云链路](05-network-and-cloud-path.md) | **本次核心**：蜂窝出口实测（`usb0` = CID 2 `CMIOT`）、多 APN、DNS/SNI 差异、云端下发为何不需要公网 IP |
 
 ## 设备基线
 
