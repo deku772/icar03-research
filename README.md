@@ -33,6 +33,7 @@
 | [12 — 参考项目 home-mate 的端侧语音架构（2026-11-30）](research/12-voice-reference-home-mate-2026-11-30.md) | KWS/VAD/AEC 端侧、ASR/TTS 云端的实测取舍、唤醒切片与 1.6s 环形缓冲、三维修辞建模、AGPL 边界 |
 | [13 — 借用厂商 APN 跑娱乐流量（2026-11-30）](research/13-cellular-apn-borrowing-2026-11-30.md) | 受控短断定论 `usb0` = CID 2 `CMIOT`、CID 1/2/3/8 全部激活、准入按 IP 动态判定、`requestNetwork`/`ip rule` 分流、代价 6 条 |
 | [14 — P0 实测：录音通路与云服务可达性（2026-12-01）](research/14-p0-mic-and-cloud-reachability-2026-12-01.md) | **可行性门已过**：`AudioRecord` 采到非静音 PCM（peak 186 / RMS 22）、云服务按目的地址的准入矩阵、13KB 探针 APK 完整构建链 |
+| [15 — P0 闭环：车上真实指令 ASR 端到端跑通（2026-12-02）](research/15-p0-closed-loop-asr-2026-12-02.md) | **闭环完成**：micprobe v2 可控录音、`usb0` 上火山 WSS 101 握手、**DNS 坏 IP 剔除**（6 个 A 记录 2 个坏）、"打开空调调到24度" 精准转写；SNI 保持域名避免 403 |
 
 ## 核心结论速览
 
