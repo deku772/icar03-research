@@ -20,6 +20,11 @@ TOKEN=""
 CMD="${1:-probe}"
 shift || true
 
+# URL 编码(车机无 python；用 od 输出十六进制再逐字节加 %)
+urlenc() {
+  printf '%s' "$1" | od -An -tx1 -v | tr -d ' \n' | sed 's/../%&/g'
+}
+
 # 自动找监听端口(8765-8775)
 find_port() {
   for p in $(seq 8765 8775); do
@@ -72,7 +77,7 @@ case "$CMD" in
   songs)
     q="${1:-}"
     [ -n "$q" ] || { echo "用法: songs <关键词>"; exit 1; }
-    enc=$(python -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$q")
+    enc=$(urlenc "$q")
     req GET "/api/v1/songs?q=$enc&type=song&page=1&pageSize=10"
     ;;
   logs)
@@ -82,12 +87,16 @@ case "$CMD" in
   order)
     name="${1:-}"
     [ -n "$name" ] || { echo "用法: order <歌名>"; exit 1; }
-    enc=$(python -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$name")
+    enc=$(urlenc "$name")
     echo "--- 搜索: $name ---"
     result=$(req GET "/api/v1/songs?q=$enc&type=song&page=1&pageSize=5")
-    echo "$result" | head -c 2000
+    echo "$result" | head -c 600
     echo ""
-    echo "--- 找到的歌曲需手动点播(见文档);也可直接用 curl POST /api/v1/queue ---"
+    # 抠第一个 songId：优先完全匹配歌名，否则取第一条
+    id=$(printf '%s' "$result" | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)
+    [ -n "$id" ] || { echo "未找到歌曲: $name"; exit 1; }
+    echo "--- 点歌 songId=$id ---"
+    req POST "/api/v1/queue" "{\"songId\":\"$id\"}"
     ;;
   action)
     a="${1:-}"
