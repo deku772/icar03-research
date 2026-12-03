@@ -1,0 +1,54 @@
+{
+  "version": "1.0",
+  "doc": "TTS发音人列表配置文件",
+  "speakers": [
+    {
+      "id": "wy",
+      "name": "叮当",
+      "isDefault": false,
+      "tips": [
+        "我在"
+      ]
+    },
+    {
+      "id": "libai",
+      "name": "李白",
+      "isDefault": false,
+      "tips": [
+        "朋友有何托付"
+      ]
+    },
+    {
+      "id": "daji",
+      "name": "妲己",
+      "isDefault": false,
+      "tips": [
+        "主人有何吩咐"
+      ]
+    },
+    {
+      "id": "xmini",
+      "name": "哪吒",
+      "isDefault": false,
+      "tips": [
+        "我在"
+      ]
+    },
+    {
+      "id": "nasheng",
+      "name": "女童",
+      "isDefault": false,
+      "tips": [
+        "我在"
+      ]
+    },
+    {
+      "id": "yunyu",
+      "name": "云羽",
+      "isDefault": true,
+      "tips": [
+        "我在"
+      ]
+    }
+  ]
+}

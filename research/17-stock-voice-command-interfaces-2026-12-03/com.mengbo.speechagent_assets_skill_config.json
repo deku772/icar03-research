@@ -1,0 +1,55 @@
+[
+  {
+    "sceneType": 6,
+    "insideMode": true,
+    "tips": "小憩模式下不支持该操作",
+    "commands": [
+      "APP.Open",
+      "OpenSettingsPage",
+      "StorageManagement.ClearCache",
+      "CarCtrl.RestoreSystemFactorySetting",
+      "CarInfo.QuerySystemInformation",
+      "Navigation",
+      "CarCtrl.EnergyRecoveryControl",
+      "CarCtrl.SetAcceleratorPedal",
+      "CarInfo.QueryChargingModeStatus",
+      "CarCtrl.SwitchAwayCarLockOn",
+      "CarCtrl.UnlockTheDoor",
+      "CarCtrl.LockTheWindow",
+      "CarCtrl.UseGloveBoxCode",
+      "FunctionControl.Open"
+    ]
+  },
+  {
+    "sceneType": 5,
+    "insideMode": true,
+    "quoteType": 6,
+    "tips": "展车模式下不支持该操作",
+    "commands": [
+    ]
+  },
+  {
+    "sceneType": 2,
+    "insideMode": true,
+    "quoteType": 6,
+    "tips": "洗车模式下不支持该操作",
+    "commands": [
+    ]
+  },
+  {
+    "sceneType": 3,
+    "insideMode": true,
+    "quoteType": 6,
+    "tips": "拖车模式下不支持该操作",
+    "commands": [
+    ]
+  },
+  {
+    "sceneType": 2,
+    "insideMode": true,
+    "quoteType": 6,
+    "tips": "爱宠模式下不支持该操作",
+    "commands": [
+    ]
+  }
+]
